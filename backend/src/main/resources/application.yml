@@ -1,9 +1,16 @@
 spring:
   application:
     name: cartpilot
+
   profiles:
     default: local-lite
+
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+
+  ai:
+    mcp:
+      server:
+        enabled: false

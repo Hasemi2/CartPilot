@@ -1,0 +1,21 @@
+spring:
+  ai:
+    mcp:
+      server:
+        enabled: true
+        name: cartpilot-mcp-server
+        version: 0.0.1
+        protocol: STREAMABLE
+        type: SYNC
+        instructions: >
+          CartPilot의 상품, 재고, 장바구니와 주문 견적 조회 기능을 제공한다.
+          상품 가격과 재고는 Tool 응답을 기준으로 사용한다.
+        capabilities:
+          tool: true
+          resource: false
+          prompt: false
+          completion: false
+        request-timeout: 20s
+        streamable-http:
+          mcp-endpoint: /mcp
+          disallow-delete: false

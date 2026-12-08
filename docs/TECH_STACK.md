@@ -12,7 +12,7 @@ CartPilot은 자연어 요청을 외부 LLM이 구조화된 Tool 호출로 변�
 |---|---|---|---|
 | 언어 | Java 21 | 동일 | 동일 |
 | Backend | Spring Boot 4.1.2, Spring MVC | 동일 | 동일 |
-| Build | Gradle 9.8.2 Wrapper, Groovy DSL | 동일 | 동일 |
+| Build | Gradle 9.8.2 Wrapper, Groovy DSL 멀티모듈 | 동일 | 동일 |
 | ORM | Spring Data JPA / Hibernate | H2 adapter | PostgreSQL adapter |
 | 관계형 DB | H2 file database / PostgreSQL 18.6 | H2 | PostgreSQL |
 | Migration | Flyway | 공통 migration | 공통 + PostgreSQL 전용 migration |
@@ -45,15 +45,18 @@ CartPilot은 자연어 요청을 외부 LLM이 구조화된 Tool 호출로 변�
 - springdoc-openapi 3.2.0 / Swagger UI
 - Lombok (JPA 엔티티 boilerplate 최소화 용도)
 - Spring AI 2.0.2 BOM, ChatClient와 Tool Calling 기반 모듈
-- 기존 application service를 호출하는 Commerce Tool 5개
+- 기존 application service를 호출하는 Commerce Tool 6개
 - `local-lite` 전용 결정적 Stub ChatModel
 - `local-ai` 전용 Google GenAI adapter와 Gemini 3.5 Flash Lite
 - 두 ChatModel이 공유하는 ChatClient와 Commerce Tool 구성
 - JUnit 5 / Spring Boot Test
 - Gradle Wrapper 9.8.2
+- `backend`, `mcp-client-demo` Gradle 멀티모듈 구성
+- Streamable HTTP MCP Server와 조회 전용 MCP Tool 5개
 
 ### 다음 단계에서 추가
 
+- `mcp-client-demo`의 Spring AI MCP Client와 Gemini adapter
 - Flyway PostgreSQL 지원 모듈
 - `application-ci-postgres.yml`
 - GitHub Actions PostgreSQL workflow

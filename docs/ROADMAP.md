@@ -7,6 +7,7 @@
 - [x] PostgreSQL 선택 실행용 Docker Compose 구성
 - [x] AI Tool Calling 경계를 포함한 초기 아키텍처
 - [x] 로컬 JDK 21 빌드·테스트 검증
+- [x] `backend`, `mcp-client-demo` Gradle 멀티모듈 구조
 
 Docker Compose는 선택적 PostgreSQL 실행 도구로만 유지한다.
 
@@ -49,6 +50,9 @@ Docker Compose는 선택적 PostgreSQL 실행 도구로만 유지한다.
 - [x] Gemini 3.5 Flash Lite 기반 `local-ai` 프로필과 Google GenAI adapter
 - [x] Stub·Gemini가 공유하는 ChatClient와 Commerce Tool 구성
 - [x] AI 호출 타임아웃·제한된 재시도·503 오류 응답
+- [x] Streamable HTTP MCP Server와 조회 전용 MCP Tool 5개
+- [x] 외부 LLM 연동용 `mcp-client-demo` 실행 모듈 골격
+- [ ] Gemini 기반 MCP Client와 원격 Tool Calling
 - [ ] 인증 컨텍스트 기반 사용자 식별
 - [ ] Tool 입력 제한, 감사 가능성, 민감정보 로그 방지
 - [ ] 허용된 환경에서 실제 LLM smoke test
@@ -85,6 +89,6 @@ Docker Compose는 선택적 PostgreSQL 실행 도구로만 유지한다.
 - [ ] 구조화된 오류와 Tool 관측성
 - [ ] k6 부하 테스트
 - [ ] 실제 사용 사례가 확인된 경우에만 Redis 도입
-- [ ] 선택적으로 React UI와 읽기 전용 MCP Server 추가
+- [ ] 선택적으로 React UI 추가
 
 완료 기준: 보안·동시성·장애 시나리오의 재현 가능한 테스트 결과와 남은 제한사항을 문서화한다.

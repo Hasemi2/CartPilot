@@ -14,6 +14,16 @@ CartPilot은 자연어 상품 탐색부터 추천, 장바구니, 주문 준비�
 
 LLM에는 주문 확정이나 결제 승인 Tool을 제공하지 않습니다. 주문 확정은 별도의 인증된 API에서 사용자의 명시적 확인을 받은 후 서버가 가격과 재고를 다시 검증해 수행합니다.
 
+## 프로젝트 구성
+
+```text
+CartPilot
+├── backend/            도메인, REST API, AI Tool, MCP Server
+└── mcp-client-demo/    외부 LLM과 MCP Client를 연결할 실행 모듈
+```
+
+두 모듈은 하나의 Gradle 멀티모듈 프로젝트로 관리합니다. `backend`는 Modular Monolith 구조를 유지하고, `mcp-client-demo`는 `backend` 코드를 직접 참조하지 않고 Streamable HTTP MCP로만 통신합니다. 현재 클라이언트 모듈에는 독립 실행을 위한 최소 구조만 있으며 LLM과 MCP Client 연결은 다음 단계에서 추가합니다.
+
 ## 개발 환경 전략
 
 | 프로필 | 구성 | 용도 |
@@ -26,14 +36,15 @@ LLM에는 주문 확정이나 결제 승인 Tool을 제공하지 않습니다. �
 
 ## 현재 상태
 
-- Java 21, Spring Boot 4.1.2, Gradle 9.8.2 기반 백엔드 초기화
+- Java 21, Spring Boot 4.1.2, Gradle 9.8.2 기반 멀티모듈 구성
 - `/api/health` smoke endpoint와 MVC 테스트
 - H2 파일 DB 기반 `local-lite` 기본 프로필
 - Flyway 기반 상품 스키마와 합성 상품 데이터
 - 게시 상품 검색·상세·재고 확인과 장바구니 API
 - OpenAPI 명세와 Swagger UI
 - PostgreSQL Compose는 선택적 실행 도구로 유지
-- Spring AI 2.0.2와 상품·재고·장바구니 Commerce Tool 5개
+- Spring AI 2.0.2와 상품·재고·장바구니 Commerce Tool 6개
+- 상품·재고·장바구니·주문 견적을 조회하는 MCP Tool 5개
 - `local-lite` 전용 Stub ChatModel과 Commerce Tool이 등록된 ChatClient
 - `local-ai` 전용 Gemini 3.5 Flash Lite 연결과 공통 ChatClient
 - SimpleVectorStore와 pgvector는 RAG 단계에서 도입 예정
@@ -51,8 +62,7 @@ Windows에서 기본 `JAVA_HOME`이 다른 버전을 가리킨다면 JDK 21로 �
 별도 DB 서버 없이 기본 `local-lite` 프로필로 실행합니다.
 
 ```powershell
-Set-Location backend
-.\gradlew.bat bootRun
+.\gradlew.bat :backend:bootRun
 ```
 
 헬스 확인:
@@ -141,8 +151,7 @@ Stub ChatModel은 자연어를 추론하지 않고 위 명령을 결정적인 To
 
 ```powershell
 $env:GOOGLE_API_KEY='발급받은 API 키'
-Set-Location backend
-.\gradlew.bat bootRun --args='--spring.profiles.active=local-ai'
+.\gradlew.bat :backend:bootRun --args='--spring.profiles.active=local-ai'
 ```
 
 실행 후 Swagger UI의 `POST /api/agent/chat`에 고정 명령 형식이 아닌 자연어를 입력할 수 있습니다.
@@ -177,7 +186,6 @@ Gemini 호출은 요청당 15초로 제한하고 Spring AI에서 최대 2회 시
 ## 테스트
 
 ```powershell
-Set-Location backend
 .\gradlew.bat test
 ```
 
@@ -188,8 +196,7 @@ Docker 사용시 다음 Compose 파일로 PostgreSQL을 실행할 수 있습니�
 ```powershell
 Copy-Item .env.example .env
 docker compose --env-file .env -f infra/compose.yaml up -d
-Set-Location backend
-.\gradlew.bat bootRun
+.\gradlew.bat :backend:bootRun
 ```
 
 실제 고객 데이터나 민감정보를 로컬 샘플, 외부 LLM, 원격 저장소, CI에 사용하지 않습니다.

@@ -3,8 +3,8 @@
 .vscode/
 *.iml
 
-backend/.gradle/
-backend/build/
-/.data/
+.gradle/
+**/build/
+**/.data/
 
 infra/.env

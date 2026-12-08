@@ -8,7 +8,7 @@ LLM 자체를 학습하거나 호스팅하지 않는다. 외부 LLM은 의도 �
 
 ## 2. 핵심 원칙
 
-1. 단일 Spring Boot 애플리케이션을 도메인별 패키지로 분리한 Modular Monolith로 시작한다.
+1. `backend`는 도메인별 패키지로 분리한 Modular Monolith로 유지하고, 외부 LLM용 MCP Client는 별도 실행 모듈로 분리한다.
 2. Agent Tool은 repository가 아니라 검증된 application service만 호출한다.
 3. 로컬 DB가 H2여도 도메인 규칙과 Tool 인터페이스는 바뀌지 않는다.
 4. H2 테스트는 개발 편의용이며 PostgreSQL의 잠금·동시성·SQL 동작을 증명하지 않는다.
@@ -17,6 +17,16 @@ LLM 자체를 학습하거나 호스팅하지 않는다. 외부 LLM은 의도 �
 7. 외부 LLM·PG 호출 중에는 DB 트랜잭션을 열어 두지 않는다.
 
 ## 3. 논리 구조
+
+저장소는 다음 두 실행 모듈로 구성한다.
+
+```text
+CartPilot
+├── backend/            도메인, REST API, AI Tool, MCP Server
+└── mcp-client-demo/    외부 LLM, ChatClient, MCP Client
+```
+
+`mcp-client-demo`는 `backend`에 Gradle 프로젝트 의존성을 두지 않는다. 두 모듈은 Streamable HTTP MCP로만 통신하며, 상품·가격·재고·장바구니·주문 견적의 최종 판단은 `backend`의 application service가 담당한다.
 
 ```text
 Client
@@ -140,6 +150,8 @@ GitHub Actions의 Linux runner에서 PostgreSQL service container를 실행해 �
 6. `confirmOrder`, `approvePayment` Tool은 등록하지 않는다.
 
 로컬 기본 테스트에서는 Stub ChatModel이 정해진 Tool 요청을 반환하도록 해 Tool dispatch와 검증 로직을 재현한다. `local-ai`에서는 Gemini 3.5 Flash Lite가 같은 Tool 정의를 보고 자연어 요청에 맞는 Tool 이름과 인자를 선택한다. 실제 API를 호출하는 테스트는 기본 테스트에서 분리한다.
+
+`backend`의 MCP Server는 조회 전용 Tool을 외부 AI 클라이언트에 제공한다. `mcp-client-demo`는 외부 LLM이 선택한 Tool을 Streamable HTTP로 호출하며, 서버 모듈의 Java 클래스나 repository를 직접 참조하지 않는다. 장바구니 변경처럼 상태를 바꾸는 MCP Tool은 인증, 사용자 확인, 감사 기록을 갖추기 전까지 노출하지 않는다.
 
 ## 8. RAG 구조
 

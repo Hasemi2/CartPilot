@@ -52,7 +52,8 @@ Docker Compose는 선택적 PostgreSQL 실행 도구로만 유지한다.
 - [x] AI 호출 타임아웃·제한된 재시도·503 오류 응답
 - [x] Streamable HTTP MCP Server와 조회 전용 MCP Tool 5개
 - [x] 외부 LLM 연동용 `mcp-client-demo` 실행 모듈 골격
-- [ ] Gemini 기반 MCP Client와 원격 Tool Calling
+- [x] Gemini 기반 MCP Client와 원격 Tool Calling
+- [x] OpenAI GPT-5.4 mini 기반 MCP Client 프로필과 원격 Tool Calling 설정
 - [ ] 인증 컨텍스트 기반 사용자 식별
 - [ ] Tool 입력 제한, 감사 가능성, 민감정보 로그 방지
 - [ ] 허용된 환경에서 실제 LLM smoke test

@@ -1,0 +1,17 @@
+spring:
+  ai:
+    model:
+      chat: openai
+    retry:
+      max-attempts: 2
+      backoff:
+        initial-interval: 1s
+        multiplier: 2
+        max-interval: 2s
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      timeout: 15s
+      max-retries: 1
+      chat:
+        model: ${OPENAI_MODEL:gpt-5.4-mini}
+        reasoning-effort: none

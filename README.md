@@ -22,7 +22,7 @@ CartPilot
 └── mcp-client-demo/    외부 LLM과 MCP Client를 연결할 실행 모듈
 ```
 
-두 모듈은 하나의 Gradle 멀티모듈 프로젝트로 관리합니다. `backend`는 Modular Monolith 구조를 유지하고, `mcp-client-demo`는 `backend` 코드를 직접 참조하지 않고 Streamable HTTP MCP로만 통신합니다. 현재 클라이언트 모듈에는 독립 실행을 위한 최소 구조만 있으며 LLM과 MCP Client 연결은 다음 단계에서 추가합니다.
+두 모듈은 하나의 Gradle 멀티모듈 프로젝트로 관리합니다. `backend`는 Modular Monolith 구조를 유지하고, `mcp-client-demo`는 `backend` 코드를 직접 참조하지 않고 Streamable HTTP MCP로만 통신합니다. 클라이언트 모듈의 외부 LLM은 자연어 요청에 맞는 MCP Tool을 선택하고, 실제 조회는 `backend`가 처리합니다.
 
 ## 개발 환경 전략
 
@@ -30,6 +30,7 @@ CartPilot
 |---|---|---|
 | `local-lite` | H2 + Stub ChatModel | 기본 개발·테스트 |
 | `local-ai` | H2 + Gemini 3.5 Flash Lite | 실제 LLM Tool Calling 데모 |
+| `local-ai-openai` | OpenAI GPT-5.4 mini + MCP Client | 원격 MCP Tool Calling 데모 |
 | `ci-postgres` | PostgreSQL + Stub ChatModel + 선택적 pgvector | GitHub Actions DB·벡터 검색 검증 |
 
 `local-lite`는 기본 프로필이며 H2 파일 DB와 결정적 Stub ChatModel을 사용합니다. Stub은 고정 명령 형식으로 Tool Calling 흐름을 재현하며 LLM API 키가 필요하지 않습니다.
@@ -45,8 +46,9 @@ CartPilot
 - PostgreSQL Compose는 선택적 실행 도구로 유지
 - Spring AI 2.0.2와 상품·재고·장바구니 Commerce Tool 6개
 - 상품·재고·장바구니·주문 견적을 조회하는 MCP Tool 5개
+- OpenAI GPT 또는 Gemini가 원격 MCP Tool을 호출하는 `mcp-client-demo`
 - `local-lite` 전용 Stub ChatModel과 Commerce Tool이 등록된 ChatClient
-- `local-ai` 전용 Gemini 3.5 Flash Lite 연결과 공통 ChatClient
+- `local-ai-openai` 전용 OpenAI GPT-5.4 mini 연결과 공급자 공통 ChatClient
 - SimpleVectorStore와 pgvector는 RAG 단계에서 도입 예정
 
 ## 요구 사항
@@ -172,6 +174,32 @@ Gemini 호출은 요청당 15초로 제한하고 Spring AI에서 최대 2회 시
   "message": "AI 모델이 일시적으로 혼잡합니다. 잠시 후 다시 시도해주세요."
 }
 ```
+
+## MCP Client와 OpenAI GPT 실행
+
+먼저 `backend`를 MCP Server로 실행합니다.
+
+```powershell
+.\gradlew.bat :backend:bootRun --args='--spring.profiles.active=local-lite,mcp-server'
+```
+
+다른 터미널에서 API 키를 설정하고 MCP Client를 실행합니다. `mcp-client-demo`의 기본 프로필은 `local-ai-openai`이며, 기본 모델은 Tool Calling을 지원하는 `gpt-5.4-mini`입니다. 모델은 `OPENAI_MODEL` 환경변수로 바꿀 수 있습니다.
+
+```powershell
+$env:OPENAI_API_KEY='발급받은 API 키'
+# 선택: $env:OPENAI_MODEL='gpt-5.4-mini'
+.\gradlew.bat :mcp-client-demo:bootRun
+```
+
+클라이언트 Swagger UI는 `http://localhost:8081/swagger-ui.html`에서 확인합니다. `POST /api/chat`에 다음 요청을 보내면 GPT가 `searchProducts`, `getProductDetails`, `checkStock` 같은 원격 Tool을 필요한 순서대로 호출합니다.
+
+```json
+{
+  "message": "무선 키보드를 검색하고 첫 상품의 상세 정보와 2개 구매 가능한지 알려줘"
+}
+```
+
+기존 Gemini MCP Client를 실행하려면 `GOOGLE_API_KEY`를 설정하고 `--spring.profiles.active=local-ai`를 지정합니다. 두 프로필은 같은 MCP 연결과 ChatClient 구성을 사용하고 LLM 공급자만 바뀝니다.
 
 ## API 명세와 Swagger UI
 

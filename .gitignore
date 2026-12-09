@@ -5,6 +5,8 @@
 
 .gradle/
 **/build/
+**/out/
+*.class
 **/.data/
 
 infra/.env

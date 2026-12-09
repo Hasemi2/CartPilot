@@ -4,3 +4,28 @@ server:
 spring:
   application:
     name: cartpilot-mcp-client-demo
+  profiles:
+    default: local-ai-openai
+  ai:
+    model:
+      audio:
+        speech: none
+        transcription: none
+      embedding: none
+      image: none
+      moderation: none
+    mcp:
+      client:
+        enabled: true
+        name: cartpilot-mcp-client-demo
+        version: 0.0.1
+        type: SYNC
+        initialized: true
+        request-timeout: 15s
+        toolcallback:
+          enabled: true
+        streamable-http:
+          connections:
+            cartpilot:
+              url: ${CARTPILOT_MCP_SERVER_URL:http://localhost:8080}
+              endpoint: /mcp

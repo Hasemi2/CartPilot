@@ -16,7 +16,7 @@ CartPilot은 자연어 요청을 외부 LLM이 구조화된 Tool 호출로 변�
 | ORM | Spring Data JPA / Hibernate | H2 adapter | PostgreSQL adapter |
 | 관계형 DB | H2 file database / PostgreSQL 18.6 | H2 | PostgreSQL |
 | Migration | Flyway | 공통 migration | 공통 + PostgreSQL 전용 migration |
-| AI framework | Spring AI 2.0.2 | Stub 또는 Gemini 3.5 Flash Lite | Stub ChatModel |
+| AI framework | Spring AI 2.0.2 | Stub, Gemini 3.5 Flash Lite 또는 OpenAI GPT-5.4 mini | Stub ChatModel |
 | Tool orchestration | Spring AI ChatClient / Tool Calling | 결정적 Stub 테스트와 AI 데모 | DB와 분리된 Tool 테스트 |
 | 벡터 검색 | SimpleVectorStore / PgVectorStore | SimpleVectorStore | pgvector |
 | 결제 | 자체 Mock PG | 동일 | 동일 |
@@ -48,15 +48,16 @@ CartPilot은 자연어 요청을 외부 LLM이 구조화된 Tool 호출로 변�
 - 기존 application service를 호출하는 Commerce Tool 6개
 - `local-lite` 전용 결정적 Stub ChatModel
 - `local-ai` 전용 Google GenAI adapter와 Gemini 3.5 Flash Lite
+- `local-ai-openai` 전용 OpenAI adapter와 GPT-5.4 mini
 - 두 ChatModel이 공유하는 ChatClient와 Commerce Tool 구성
 - JUnit 5 / Spring Boot Test
 - Gradle Wrapper 9.8.2
 - `backend`, `mcp-client-demo` Gradle 멀티모듈 구성
 - Streamable HTTP MCP Server와 조회 전용 MCP Tool 5개
+- `mcp-client-demo`의 Spring AI MCP Client와 OpenAI·Gemini adapter
 
 ### 다음 단계에서 추가
 
-- `mcp-client-demo`의 Spring AI MCP Client와 Gemini adapter
 - Flyway PostgreSQL 지원 모듈
 - `application-ci-postgres.yml`
 - GitHub Actions PostgreSQL workflow
@@ -99,6 +100,16 @@ H2 PostgreSQL mode는 개발 편의 기능일 뿐 PostgreSQL 호환성을 보장
 - 비밀값: `GOOGLE_API_KEY` 환경변수로만 제공
 - 호출 제한: Google SDK 요청당 15초, Spring AI 최대 2회
 - 장애 응답: 모델 과부하·시간 초과 시 `503 AI_MODEL_UNAVAILABLE`
+
+### `local-ai-openai`
+
+- 목적: OpenAI GPT가 원격 CartPilot MCP Tool을 선택하는 데모
+- 실행 모듈: `mcp-client-demo`
+- LLM: Spring AI OpenAI adapter / GPT-5.4 mini
+- 비밀값: `OPENAI_API_KEY` 환경변수로만 제공
+- 모델 재정의: `OPENAI_MODEL` 환경변수
+- 호출 제한: 요청당 15초, OpenAI client 재시도 1회, Spring AI 최대 2회
+- MCP Server: 기본 `http://localhost:8080/mcp`, `CARTPILOT_MCP_SERVER_URL`로 host 변경
 
 ### `ci-postgres`
 

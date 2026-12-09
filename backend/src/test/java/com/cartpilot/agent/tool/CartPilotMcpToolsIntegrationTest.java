@@ -61,6 +61,14 @@ class CartPilotMcpToolsIntegrationTest {
 						"checkStock",
 						"getCart",
 						"getOrderQuote");
+
+		assertThat(toolSpecifications)
+				.allSatisfy(specification -> {
+					assertThat(specification.tool().annotations().readOnlyHint()).isTrue();
+					assertThat(specification.tool().annotations().destructiveHint()).isFalse();
+					assertThat(specification.tool().annotations().idempotentHint()).isTrue();
+					assertThat(specification.tool().annotations().openWorldHint()).isFalse();
+				});
 	}
 
 	@Test

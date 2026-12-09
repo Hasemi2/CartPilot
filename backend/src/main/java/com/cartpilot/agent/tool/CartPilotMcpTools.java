@@ -30,7 +30,13 @@ public class CartPilotMcpTools {
 
     @McpTool(
             name = "searchProducts",
-            description = "판매 중인 상품을 이름과 설명으로 검색한다."
+            description = "판매 중인 상품을 이름과 설명으로 검색한다.",
+            annotations = @McpTool.McpAnnotations(
+                    readOnlyHint = true,
+                    destructiveHint = false,
+                    idempotentHint = true,
+                    openWorldHint = false
+            )
     )
     public List<ProductSearchResult> searchProducts(
             @McpToolParam(
@@ -44,7 +50,13 @@ public class CartPilotMcpTools {
 
     @McpTool(
             name = "checkStock",
-            description = "요청한 상품 수량을 현재 구매할 수 있는지 확인한다."
+            description = "요청한 상품 수량을 현재 구매할 수 있는지 확인한다.",
+            annotations = @McpTool.McpAnnotations(
+                    readOnlyHint = true,
+                    destructiveHint = false,
+                    idempotentHint = true,
+                    openWorldHint = false
+            )
     )
     public InventoryAvailabilityResult checkStock(
             @McpToolParam(description = "재고를 확인할 상품 ID") UUID productId,
@@ -55,7 +67,13 @@ public class CartPilotMcpTools {
 
     @McpTool(
             name = "getProductDetails",
-            description = "판매 중인 상품 한 개의 상세 정보와 현재 가격을 조회한다."
+            description = "판매 중인 상품 한 개의 상세 정보와 현재 가격을 조회한다.",
+            annotations = @McpTool.McpAnnotations(
+                    readOnlyHint = true,
+                    destructiveHint = false,
+                    idempotentHint = true,
+                    openWorldHint = false
+            )
     )
     public ProductDetailResult getProductDetails(
             @McpToolParam(description = "조회할 상품 ID") UUID productId) {
@@ -65,7 +83,13 @@ public class CartPilotMcpTools {
 
     @McpTool(
             name = "getCart",
-            description = "현재 사용자의 장바구니 상품과 수량 및 현재 가격을 조회한다."
+            description = "현재 사용자의 장바구니 상품과 수량 및 현재 가격을 조회한다.",
+            annotations = @McpTool.McpAnnotations(
+                    readOnlyHint = true,
+                    destructiveHint = false,
+                    idempotentHint = true,
+                    openWorldHint = false
+            )
     )
     public CartResult getCart() {
         return cartService.getMyCart();
@@ -73,7 +97,13 @@ public class CartPilotMcpTools {
 
     @McpTool(
             name = "getOrderQuote",
-            description = "현재 사용자의 장바구니를 현재 가격과 재고로 다시 검증해 주문 견적을 계산한다. 주문 생성이나 재고 예약은 수행하지 않는다."
+            description = "현재 사용자의 장바구니를 현재 가격과 재고로 다시 검증해 주문 견적을 계산한다. 주문 생성이나 재고 예약은 수행하지 않는다.",
+            annotations = @McpTool.McpAnnotations(
+                    readOnlyHint = true,
+                    destructiveHint = false,
+                    idempotentHint = true,
+                    openWorldHint = false
+            )
     )
     public OrderQuoteResult getOrderQuote() {
         return orderQuoteService.createForCurrentUser();

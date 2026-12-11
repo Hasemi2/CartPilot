@@ -1,6 +1,10 @@
 server:
   port: 8081
 
+cartpilot:
+  mcp:
+    access-token: ${CARTPILOT_MCP_ACCESS_TOKEN:}
+
 spring:
   application:
     name: cartpilot-mcp-client-demo

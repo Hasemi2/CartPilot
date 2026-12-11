@@ -180,12 +180,14 @@ Gemini 호출은 요청당 15초로 제한하고 Spring AI에서 최대 2회 시
 먼저 `backend`를 MCP Server로 실행합니다.
 
 ```powershell
+$env:CARTPILOT_JWT_SECRET='개발용 32바이트 이상 서명 키'
 .\gradlew.bat :backend:bootRun --args='--spring.profiles.active=local-lite,mcp-server'
 ```
 
-다른 터미널에서 API 키를 설정하고 MCP Client를 실행합니다. `mcp-client-demo`의 기본 프로필은 `local-ai-openai`이며, 기본 모델은 Tool Calling을 지원하는 `gpt-5.4-mini`입니다. 모델은 `OPENAI_MODEL` 환경변수로 바꿀 수 있습니다.
+다른 터미널에서 MCP 서버가 검증할 JWT를 `CARTPILOT_MCP_ACCESS_TOKEN`에 설정하고, API 키를 설정한 뒤 MCP Client를 실행합니다. JWT의 `sub` 클레임은 CartPilot 사용자 UUID여야 합니다. `mcp-client-demo`의 기본 프로필은 `local-ai-openai`이며, 기본 모델은 Tool Calling을 지원하는 `gpt-5.4-mini`입니다. 모델은 `OPENAI_MODEL` 환경변수로 바꿀 수 있습니다.
 
 ```powershell
+$env:CARTPILOT_MCP_ACCESS_TOKEN='발급받은 CartPilot MCP용 JWT'
 $env:OPENAI_API_KEY='발급받은 API 키'
 # 선택: $env:OPENAI_MODEL='gpt-5.4-mini'
 .\gradlew.bat :mcp-client-demo:bootRun

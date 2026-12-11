@@ -1,3 +1,8 @@
+cartpilot:
+  security:
+    jwt:
+      secret: ${CARTPILOT_JWT_SECRET}
+
 spring:
   ai:
     mcp:

@@ -54,7 +54,8 @@ Docker Compose는 선택적 PostgreSQL 실행 도구로만 유지한다.
 - [x] 외부 LLM 연동용 `mcp-client-demo` 실행 모듈 골격
 - [x] Gemini 기반 MCP Client와 원격 Tool Calling
 - [x] OpenAI GPT-5.4 mini 기반 MCP Client 프로필과 원격 Tool Calling 설정
-- [ ] 인증 컨텍스트 기반 사용자 식별
+- [x] 개발용 JWT 기반 MCP 인증 컨텍스트 사용자 식별 및 사용자별 장바구니 격리 테스트
+- [ ] 외부 OAuth/OIDC 인증 서버 연동과 토큰 발급·갱신
 - [ ] Tool 입력 제한, 감사 가능성, 민감정보 로그 방지
 - [ ] 허용된 환경에서 실제 LLM smoke test
 - [ ] 프롬프트 인젝션과 잘못된 Tool 인자 테스트
